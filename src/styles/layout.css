@@ -37,6 +37,7 @@
   }
 
   .brand-title {
+    display: none;
     font-size: 0.95rem;
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -163,6 +164,12 @@
     gap: var(--space-4);
   }
 
+  @media (min-width: 640px) {
+    .brand-title {
+      display: inline;
+    }
+  }
+
   @media (min-width: 720px) {
     .brand-sub {
       display: inline;
@@ -235,15 +242,22 @@
     }
   }
 
-  @media (min-width: 1320px) {
+  @media (min-width: 1440px) {
     .desktop-ref-dock {
-      display: block;
-      inline-size: 360px;
+      display: flex;
+      flex-direction: column;
+      inline-size: 350px;
+      max-inline-size: 350px;
+      min-inline-size: 0;
       flex-shrink: 0;
       position: sticky;
       top: calc(var(--header-height) + var(--space-4));
       max-block-size: calc(100dvh - var(--header-height) - 2rem);
       overflow: hidden;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
     }
   }
 

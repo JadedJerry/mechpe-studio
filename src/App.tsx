@@ -499,11 +499,14 @@ export function App() {
             >
               <span>All Knowledge Areas</span>
               <span className="sidebar-count">
-                {ALL_PROBLEM_TEMPLATES.filter((t) => t.examId === activeExam.id).length}
+                {ALL_PROBLEM_TEMPLATES.filter((t) => t.examId === activeExam.id).length +
+                  customProblems.filter((c) => c.examId === activeExam.id).length}
               </span>
             </button>
             {activeExam.knowledgeAreas.map((ka) => {
-              const count = ALL_PROBLEM_TEMPLATES.filter((t) => t.knowledgeAreaId === ka.id).length;
+              const count =
+                ALL_PROBLEM_TEMPLATES.filter((t) => t.knowledgeAreaId === ka.id).length +
+                customProblems.filter((c) => c.knowledgeAreaId === ka.id).length;
               return (
                 <button
                   key={ka.id}
@@ -541,7 +544,8 @@ export function App() {
               >
                 <span>{tag.shortLabel}</span>
                 <span className="sidebar-count">
-                  {ALL_PROBLEM_TEMPLATES.filter((t) => t.conceptTags.includes(tag.id)).length}
+                  {ALL_PROBLEM_TEMPLATES.filter((t) => t.conceptTags.includes(tag.id)).length +
+                    customProblems.filter((c) => c.conceptTags.includes(tag.id)).length}
                 </span>
               </button>
             ))}
@@ -715,7 +719,7 @@ export function App() {
         </main>
 
         {/* Docked right reference panel on wide desktop screens */}
-        <aside className="desktop-ref-dock card" style={{ padding: 0 }} aria-label="Docked reference tools">
+        <aside className="desktop-ref-dock" aria-label="Docked reference tools">
           <ReferenceContent
             activeExamId={settings.activeExamId}
             activeTab={refTab}

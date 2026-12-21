@@ -84,4 +84,32 @@ describe('adaptiveEvaluator', () => {
     expect(d.suggestedLevel).toBe(2);
     expect(d.autoAdjusted).toBe(false);
   });
+
+  it('does not double-escalate from Assisted (1) to Coached (3) on the 2nd miss', () => {
+    const masteryAfter2Misses: SubtopicMastery = {
+      ...createInitialMastery('MDM-II-F'),
+      consecutiveMisses: 2,
+      recommendedLevel: 2,
+    };
+    const d = computeAdaptiveDecision({
+      subtopicLabel: 'Combined Loading',
+      mastery: masteryAfter2Misses,
+      problemWrongAttempts: 2,
+      baseLevel: 1,
+      autoAdaptMode: 'auto',
+    });
+    expect(d.effectiveLevel).toBe(2);
+  });
+
+  it('honors manual slider override even when autoAdaptMode is auto', () => {
+    const d = computeAdaptiveDecision({
+      subtopicLabel: 'Combined Loading',
+      problemWrongAttempts: 2,
+      baseLevel: 1,
+      manualOverride: 0,
+      autoAdaptMode: 'auto',
+    });
+    expect(d.effectiveLevel).toBe(0);
+    expect(d.suggestedLevel).toBe(2);
+  });
 });

@@ -142,6 +142,7 @@ export function computeAdaptiveDecision({
   const historyLevel = mastery?.recommendedLevel ?? baseLevel;
 
   // In-problem escalation from wrong attempts on the active problem
+  // Base boost off baseLevel (not historyLevel) so bumping subtopic mastery on the 2nd miss does not double-escalate to Coached
   let targetLevel = historyLevel;
   let reason: string | undefined;
 
@@ -149,7 +150,8 @@ export function computeAdaptiveDecision({
     targetLevel = 3;
     reason = `Coached mode suggested after ${problemWrongAttempts} missed attempts on this problem.`;
   } else if (problemWrongAttempts >= 2) {
-    targetLevel = Math.min(3, Math.max(baseLevel, historyLevel) + 1) as ScaffoldLevel;
+    const oneStepFromBase = Math.min(3, baseLevel + 1) as ScaffoldLevel;
+    targetLevel = Math.max(historyLevel, oneStepFromBase) as ScaffoldLevel;
     reason = `More guided steps opened after 2 misses on this problem.`;
   } else if (mastery && mastery.consecutiveMisses >= 2) {
     targetLevel = Math.max(baseLevel, historyLevel) as ScaffoldLevel;
@@ -165,8 +167,8 @@ export function computeAdaptiveDecision({
     };
   }
 
-  // Explicit per-problem manual slide overrides auto escalation until user clears or tries again
-  if (manualOverride !== undefined && autoAdaptMode !== 'auto') {
+  // Explicit per-problem manual slide always wins immediately so the slider never fights the user
+  if (manualOverride !== undefined) {
     const needsBoost = targetLevel > manualOverride;
     return {
       effectiveLevel: manualOverride,
@@ -178,7 +180,7 @@ export function computeAdaptiveDecision({
   }
 
   if (autoAdaptMode === 'suggest') {
-    const active = manualOverride ?? baseLevel;
+    const active = baseLevel;
     if (targetLevel > active) {
       return {
         effectiveLevel: active,
@@ -207,9 +209,8 @@ export function computeAdaptiveDecision({
     };
   }
 
-  // autoAdaptMode === 'auto'
-  const effectiveBase = manualOverride ?? baseLevel;
-  if (problemWrongAttempts >= 2 && targetLevel > effectiveBase) {
+  // autoAdaptMode === 'auto' (no manual override active)
+  if (problemWrongAttempts >= 2 && targetLevel > baseLevel) {
     return {
       effectiveLevel: targetLevel,
       recommendedLevel: targetLevel,
@@ -222,7 +223,7 @@ export function computeAdaptiveDecision({
     };
   }
 
-  if (manualOverride === undefined && mastery && mastery.consecutiveMisses >= 2 && historyLevel > baseLevel) {
+  if (mastery && mastery.consecutiveMisses >= 2 && historyLevel > baseLevel) {
     return {
       effectiveLevel: historyLevel,
       recommendedLevel: historyLevel,
@@ -232,7 +233,7 @@ export function computeAdaptiveDecision({
     };
   }
 
-  if (manualOverride === undefined && mastery && mastery.consecutiveCleanPasses >= 3 && historyLevel < baseLevel) {
+  if (mastery && mastery.consecutiveCleanPasses >= 3 && historyLevel < baseLevel) {
     return {
       effectiveLevel: historyLevel,
       recommendedLevel: historyLevel,
@@ -244,7 +245,7 @@ export function computeAdaptiveDecision({
   }
 
   return {
-    effectiveLevel: effectiveBase,
+    effectiveLevel: baseLevel,
     recommendedLevel: historyLevel,
     autoAdjusted: false,
   };
