@@ -1,0 +1,702 @@
+import type { ExamId } from './nceesTaxonomy';
+
+export interface FormulaVariable {
+  symbol: string;
+  meaning: string;
+  siUnit: string;
+  uscsUnit: string;
+}
+
+export interface FormulaEntry {
+  id: string;
+  examIds: ExamId[];
+  knowledgeAreaId: string;
+  category: string;
+  title: string;
+  latex: string;
+  scratchpadTemplate: string;
+  variables: FormulaVariable[];
+  examTip: string;
+}
+
+export const FORMULA_LIBRARY: FormulaEntry[] = [
+  // ---- MDM: Mechanics of Materials & Machine Design ----
+  {
+    id: 'mdm-axial-stress',
+    examIds: ['MDM', 'TFS'],
+    knowledgeAreaId: 'MDM-II',
+    category: 'Mechanics of Materials',
+    title: 'Normal Axial Stress',
+    latex: '\\sigma = \\frac{F}{A}',
+    scratchpadTemplate: 'sigma = F_load / A_sec to ksi',
+    variables: [
+      { symbol: 'F', meaning: 'Internal axial force', siUnit: 'N', uscsUnit: 'lbf' },
+      { symbol: 'A', meaning: 'Cross-sectional area', siUnit: 'm²', uscsUnit: 'in²' },
+    ],
+    examTip: 'Watch tension (+) vs compression (−) when superposing with bending stress.',
+  },
+  {
+    id: 'mdm-bending-stress',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-II',
+    category: 'Mechanics of Materials',
+    title: 'Flexural Bending Stress',
+    latex: '\\sigma_b = \\frac{M c}{I}',
+    scratchpadTemplate: 'sigma_b = M_bend * c_dist / I_xx to ksi',
+    variables: [
+      { symbol: 'M', meaning: 'Bending moment', siUnit: 'N·m', uscsUnit: 'lbf·in' },
+      { symbol: 'c', meaning: 'Distance to outer fiber', siUnit: 'm', uscsUnit: 'in' },
+      { symbol: 'I', meaning: 'Second moment of area', siUnit: 'm⁴', uscsUnit: 'in⁴' },
+    ],
+    examTip: 'Keep moment units consistent with section properties (convert ft·lbf to in·lbf via ×12).',
+  },
+  {
+    id: 'mdm-rect-inertia',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-II',
+    category: 'Section Properties',
+    title: 'Rectangular Moment of Inertia',
+    latex: 'I = \\frac{b h^3}{12}',
+    scratchpadTemplate: 'I_xx = b_w * h_d^3 / 12 to in^4',
+    variables: [
+      { symbol: 'b', meaning: 'Width parallel to neutral axis', siUnit: 'm', uscsUnit: 'in' },
+      { symbol: 'h', meaning: 'Depth perpendicular to neutral axis', siUnit: 'm', uscsUnit: 'in' },
+    ],
+    examTip: 'The cubed dimension is always perpendicular to the bending axis.',
+  },
+  {
+    id: 'mdm-torsion-stress',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-II',
+    category: 'Mechanics of Materials',
+    title: 'Circular Shaft Torsional Shear',
+    latex: '\\tau = \\frac{T r}{J}, \\quad J = \\frac{\\pi}{32}\\left(d_o^4 - d_i^4\\right)',
+    scratchpadTemplate: 'tau_max = T_shaft * (D_sh / 2) / (pi * D_sh^4 / 32) to ksi',
+    variables: [
+      { symbol: 'T', meaning: 'Applied torque', siUnit: 'N·m', uscsUnit: 'lbf·in' },
+      { symbol: 'r', meaning: 'Outer radius', siUnit: 'm', uscsUnit: 'in' },
+      { symbol: 'J', meaning: 'Polar moment of inertia', siUnit: 'm⁴', uscsUnit: 'in⁴' },
+    ],
+    examTip: 'For solid shafts, this simplifies to τ = 16T / (πd³). Check diameter vs radius!',
+  },
+  {
+    id: 'mdm-shaft-power',
+    examIds: ['MDM', 'TFS'],
+    knowledgeAreaId: 'MDM-IV',
+    category: 'Power Transmission',
+    title: 'Shaft Torque from Power & Speed',
+    latex: 'T = \\frac{63{,}025 \\cdot P_{\\text{hp}}}{N_{\\text{rpm}}} \\text{ (lbf·in)} \\quad | \\quad T = \\frac{P}{\\omega} \\text{ (N·m)}',
+    scratchpadTemplate: 'T_shaft = P_hp / N_rpm to lbf * in',
+    variables: [
+      { symbol: 'P', meaning: 'Transmitted power', siUnit: 'W', uscsUnit: 'hp' },
+      { symbol: 'N', meaning: 'Rotational speed', siUnit: 'rad/s', uscsUnit: 'rpm' },
+    ],
+    examTip: 'Use unit conversion directly (`rpm` = 2π rad/min) to avoid memorizing 63,025 vs 5,252.',
+  },
+  {
+    id: 'mdm-euler-buckling',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-II',
+    category: 'Mechanics of Materials',
+    title: 'Euler Critical Buckling Load',
+    latex: 'P_{\\text{cr}} = \\frac{\\pi^2 E I}{(K L)^2}',
+    scratchpadTemplate: 'P_cr = pi^2 * E_mod * I_min / (K_eff * L_col)^2 to kip',
+    variables: [
+      { symbol: 'E', meaning: 'Modulus of elasticity', siUnit: 'GPa', uscsUnit: 'psi' },
+      { symbol: 'I', meaning: 'Minimum moment of inertia', siUnit: 'm⁴', uscsUnit: 'in⁴' },
+      { symbol: 'K', meaning: 'Effective length factor', siUnit: '—', uscsUnit: '—' },
+      { symbol: 'L', meaning: 'Unbraced column length', siUnit: 'm', uscsUnit: 'in' },
+    ],
+    examTip: 'K = 1.0 (pinned-pinned), 0.5 (fixed-fixed), 0.7 (fixed-pinned), 2.0 (fixed-free). Always use minimum I.',
+  },
+  {
+    id: 'mdm-von-mises',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-II',
+    category: 'Static Failure',
+    title: '2D von Mises Equivalent Stress',
+    latex: '\\sigma\' = \\sqrt{\\sigma_x^2 - \\sigma_x\\sigma_y + \\sigma_y^2 + 3\\tau_{xy}^2}',
+    scratchpadTemplate: 'sigma_vm = sqrt(sigma_x^2 - sigma_x*sigma_y + sigma_y^2 + 3*tau_xy^2) to ksi',
+    variables: [
+      { symbol: 'σx, σy', meaning: 'Normal stresses', siUnit: 'MPa', uscsUnit: 'ksi' },
+      { symbol: 'τxy', meaning: 'In-plane shear stress', siUnit: 'MPa', uscsUnit: 'ksi' },
+    ],
+    examTip: 'For ductile materials under static load, compare σ′ directly against yield strength Sy.',
+  },
+  {
+    id: 'mdm-thin-wall-vessel',
+    examIds: ['MDM', 'TFS'],
+    knowledgeAreaId: 'MDM-V',
+    category: 'Pressure Vessels',
+    title: 'Thin-Walled Cylindrical Vessel Stress',
+    latex: '\\sigma_h = \\frac{p r}{t}, \\quad \\sigma_a = \\frac{p r}{2 t}',
+    scratchpadTemplate: 'sigma_h = P_int * (D_in / 2) / t_wall to ksi',
+    variables: [
+      { symbol: 'p', meaning: 'Internal gauge pressure', siUnit: 'MPa', uscsUnit: 'psi' },
+      { symbol: 'r', meaning: 'Inner radius', siUnit: 'm', uscsUnit: 'in' },
+      { symbol: 't', meaning: 'Wall thickness (r/t ≥ 10)', siUnit: 'm', uscsUnit: 'in' },
+    ],
+    examTip: 'Hoop stress is twice axial stress. Verify thin-wall assumption (r/t ≥ 10 or D/t ≥ 20).',
+  },
+  {
+    id: 'mdm-helical-spring',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-V',
+    category: 'Springs',
+    title: 'Helical Compression Spring Rate & Shear',
+    latex: 'k = \\frac{G d^4}{8 D^3 N_a}, \\quad \\tau = K_w \\frac{8 F D}{\\pi d^3}',
+    scratchpadTemplate: 'k_sp = G_mod * d_wire^4 / (8 * D_mean^3 * N_a) to lbf / in',
+    variables: [
+      { symbol: 'd', meaning: 'Wire diameter', siUnit: 'mm', uscsUnit: 'in' },
+      { symbol: 'D', meaning: 'Mean coil diameter', siUnit: 'mm', uscsUnit: 'in' },
+      { symbol: 'Na', meaning: 'Active coils', siUnit: '—', uscsUnit: '—' },
+      { symbol: 'Kw', meaning: 'Wahl factor (C = D/d)', siUnit: '—', uscsUnit: '—' },
+    ],
+    examTip: 'Spring index C = D/d; Wahl factor Kw = (4C−1)/(4C−4) + 0.615/C.',
+  },
+  {
+    id: 'mdm-gear-train',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-IV',
+    category: 'Power Transmission',
+    title: 'Spur Gear Pitch Velocity & Tangential Load',
+    latex: 'V_t = \\frac{\\pi d N}{12} \\text{ (fpm)}, \\quad W_t = \\frac{33{,}000 P_{\\text{hp}}}{V_t}',
+    scratchpadTemplate: 'V_t = (pi * d_pitch * N_rpm) / (2 * pi) to ft / min',
+    variables: [
+      { symbol: 'd', meaning: 'Pitch diameter', siUnit: 'm', uscsUnit: 'in' },
+      { symbol: 'N', meaning: 'Gear speed', siUnit: 'rad/s', uscsUnit: 'rpm' },
+    ],
+    examTip: 'Remember that `d` is pitch diameter (N_teeth / diametral pitch), not outside diameter.',
+  },
+  {
+    id: 'mdm-sdof-freq',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-V',
+    category: 'Vibrations',
+    title: 'Undamped Natural Frequency (SDOF)',
+    latex: '\\omega_n = \\sqrt{\\frac{k}{m}}, \\quad f_n = \\frac{1}{2\\pi}\\sqrt{\\frac{k}{m}}',
+    scratchpadTemplate: 'f_n = sqrt(k_eff / m_body) / (2 * pi) to Hz',
+    variables: [
+      { symbol: 'k', meaning: 'Effective stiffness', siUnit: 'N/m', uscsUnit: 'lbf/ft' },
+      { symbol: 'm', meaning: 'Mass (W/g in USCS)', siUnit: 'kg', uscsUnit: 'slug' },
+    ],
+    examTip: 'In USCS, divide weight (lbf) by g = 32.174 ft/s² (or 386.1 in/s² if k is in lbf/in).',
+  },
+  {
+    id: 'mdm-thermal-stress',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-II',
+    category: 'Mechanics of Materials',
+    title: 'Constrained Thermal Stress',
+    latex: '\\sigma_{\\text{th}} = E \\alpha \\Delta T',
+    scratchpadTemplate: 'sigma_th = E_mod * alpha_th * dT to ksi',
+    variables: [
+      { symbol: 'E', meaning: 'Elastic modulus', siUnit: 'GPa', uscsUnit: 'psi' },
+      { symbol: 'α', meaning: 'Thermal expansion coefficient', siUnit: '1/K', uscsUnit: '1/dF' },
+      { symbol: 'ΔT', meaning: 'Temperature change', siUnit: 'dC', uscsUnit: 'dF' },
+    ],
+    examTip: 'Use temperature differences (`dF` or `dC`) rather than affine `degF`/`degC`!',
+  },
+  {
+    id: 'mdm-bolt-eccentric',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-III',
+    category: 'Fasteners',
+    title: 'Direct + Secondary Shear in Bolt Group',
+    latex: 'V_i = \\sqrt{\\left(V\'_x + V\'\'_{ix}\\right)^2 + \\left(V\'_y + V\'\'_{iy}\\right)^2}, \\quad V\'\'_i = \\frac{M r_i}{\\sum r_j^2}',
+    scratchpadTemplate: 'tau_bolt = V_max / A_bolt to ksi',
+    variables: [
+      { symbol: 'M', meaning: 'Eccentric moment about bolt centroid', siUnit: 'N·m', uscsUnit: 'lbf·in' },
+      { symbol: 'ri', meaning: 'Radial distance from centroid to bolt i', siUnit: 'm', uscsUnit: 'in' },
+    ],
+    examTip: 'Always sum r² over ALL bolts in the pattern; critical bolt is farthest with additive direct shear.',
+  },
+  {
+    id: 'mdm-goodman',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-II',
+    category: 'Fatigue',
+    title: 'Modified Goodman Fatigue Criterion',
+    latex: '\\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_{ut}} = \\frac{1}{n}',
+    scratchpadTemplate: 'n_fat = 1 / (sigma_a / S_e + sigma_m / S_ut)',
+    variables: [
+      { symbol: 'σa', meaning: 'Alternating stress amplitude', siUnit: 'MPa', uscsUnit: 'ksi' },
+      { symbol: 'σm', meaning: 'Mean stress', siUnit: 'MPa', uscsUnit: 'ksi' },
+      { symbol: 'Se', meaning: 'Modified endurance limit', siUnit: 'MPa', uscsUnit: 'ksi' },
+      { symbol: 'Sut', meaning: 'Ultimate tensile strength', siUnit: 'MPa', uscsUnit: 'ksi' },
+    ],
+    examTip: 'Remember σa = (σmax − σmin)/2 and σm = (σmax + σmin)/2.',
+  },
+  {
+    id: 'mdm-weld-throat',
+    examIds: ['MDM'],
+    knowledgeAreaId: 'MDM-III',
+    category: 'Welds',
+    title: 'Fillet Weld Throat Shear Stress',
+    latex: '\\tau = \\frac{F}{0.707 \\, h \\, L_w}',
+    scratchpadTemplate: 'tau_w = F_load / (0.707 * h_leg * L_weld) to ksi',
+    variables: [
+      { symbol: 'h', meaning: 'Fillet weld leg size', siUnit: 'mm', uscsUnit: 'in' },
+      { symbol: 'Lw', meaning: 'Total effective weld length', siUnit: 'mm', uscsUnit: 'in' },
+    ],
+    examTip: 'The effective throat of an equal-leg 45° fillet weld is 0.707 × leg size.',
+  },
+
+  // ---- TFS: Thermal & Fluid Systems ----
+  {
+    id: 'tfs-darcy-weisbach',
+    examIds: ['TFS', 'HVACR'],
+    knowledgeAreaId: 'TFS-II',
+    category: 'Fluid Mechanics',
+    title: 'Darcy-Weisbach Friction Head Loss',
+    latex: 'h_f = f \\frac{L}{D} \\frac{V^2}{2g}',
+    scratchpadTemplate: 'h_f = f_darcy * (L_pipe / D_pipe) * V_flow^2 / (2 * g_us) to ft',
+    variables: [
+      { symbol: 'f', meaning: 'Moody friction factor', siUnit: '—', uscsUnit: '—' },
+      { symbol: 'L', meaning: 'Pipe length (incl. equiv. length)', siUnit: 'm', uscsUnit: 'ft' },
+      { symbol: 'D', meaning: 'Internal diameter', siUnit: 'm', uscsUnit: 'ft' },
+      { symbol: 'V', meaning: 'Mean fluid velocity', siUnit: 'm/s', uscsUnit: 'ft/s' },
+    ],
+    examTip: 'Never mix nominal pipe size with actual ID or forget to convert inches to feet.',
+  },
+  {
+    id: 'tfs-continuity',
+    examIds: ['TFS', 'HVACR'],
+    knowledgeAreaId: 'TFS-I',
+    category: 'Fluid Mechanics',
+    title: 'Pipe Flow Velocity & Continuity',
+    latex: 'V = \\frac{Q}{A} = \\frac{4 Q}{\\pi D^2}',
+    scratchpadTemplate: 'V_flow = Q_gpm / (pi * D_pipe^2 / 4) to ft / s',
+    variables: [
+      { symbol: 'Q', meaning: 'Volumetric flow rate', siUnit: 'm³/s', uscsUnit: 'gpm' },
+      { symbol: 'D', meaning: 'Inside diameter', siUnit: 'm', uscsUnit: 'in' },
+    ],
+    examTip: 'Quick USCS check: V (ft/s) ≈ 0.4085 × gpm / d_in².',
+  },
+  {
+    id: 'tfs-pump-power',
+    examIds: ['TFS', 'HVACR'],
+    knowledgeAreaId: 'TFS-II',
+    category: 'Pumps & Fans',
+    title: 'Pump Hydraulic & Brake Power',
+    latex: 'P_h = \\rho g Q H, \\quad P_b = \\frac{P_h}{\\eta_p} = \\frac{\\text{GPM} \\cdot H \\cdot \\text{SG}}{3960 \\cdot \\eta_p}',
+    scratchpadTemplate: 'BHP = (Q_gpm * H_ft * SG) / (3960 * eta_p)',
+    variables: [
+      { symbol: 'Q', meaning: 'Flow rate', siUnit: 'm³/s', uscsUnit: 'gpm' },
+      { symbol: 'H', meaning: 'Total dynamic head', siUnit: 'm', uscsUnit: 'ft' },
+      { symbol: 'ηp', meaning: 'Pump efficiency', siUnit: '—', uscsUnit: '—' },
+    ],
+    examTip: 'Multiply brake power by 1/η_motor only when asked for electrical input power.',
+  },
+  {
+    id: 'tfs-pump-affinity',
+    examIds: ['TFS', 'HVACR'],
+    knowledgeAreaId: 'TFS-II',
+    category: 'Pumps & Fans',
+    title: 'Pump & Fan Affinity Laws (Speed)',
+    latex: '\\frac{Q_2}{Q_1} = \\frac{N_2}{N_1}, \\quad \\frac{H_2}{H_1} = \\left(\\frac{N_2}{N_1}\\right)^2, \\quad \\frac{P_2}{P_1} = \\left(\\frac{N_2}{N_1}\\right)^3',
+    scratchpadTemplate: 'P_2 = P_1 * (N_2 / N_1)^3 to hp',
+    variables: [
+      { symbol: 'N', meaning: 'Rotational speed', siUnit: 'rpm', uscsUnit: 'rpm' },
+      { symbol: 'H', meaning: 'Head / static pressure', siUnit: 'm', uscsUnit: 'ft' },
+      { symbol: 'P', meaning: 'Brake power', siUnit: 'kW', uscsUnit: 'hp' },
+    ],
+    examTip: 'A 20% speed drop cuts power nearly in half (0.8³ = 0.512).',
+  },
+  {
+    id: 'tfs-reynolds',
+    examIds: ['TFS', 'HVACR'],
+    knowledgeAreaId: 'TFS-I',
+    category: 'Fluid Mechanics',
+    title: 'Reynolds Number',
+    latex: '\\text{Re} = \\frac{\\rho V D}{\\mu} = \\frac{V D}{\\nu}',
+    scratchpadTemplate: 'Re = V_flow * D_pipe / nu_visc',
+    variables: [
+      { symbol: 'V', meaning: 'Fluid velocity', siUnit: 'm/s', uscsUnit: 'ft/s' },
+      { symbol: 'D', meaning: 'Hydraulic diameter', siUnit: 'm', uscsUnit: 'ft' },
+      { symbol: 'ν', meaning: 'Kinematic viscosity', siUnit: 'm²/s', uscsUnit: 'ft²/s' },
+    ],
+    examTip: 'Internal pipe flow: Re < 2,300 laminar; Re > 4,000 turbulent.',
+  },
+  {
+    id: 'tfs-composite-wall',
+    examIds: ['TFS', 'HVACR'],
+    knowledgeAreaId: 'TFS-I',
+    category: 'Heat Transfer',
+    title: '1D Composite Wall Heat Flux',
+    latex: 'q\'\' = \\frac{T_{\\infty,i} - T_{\\infty,o}}{\\frac{1}{h_i} + \\sum\\frac{L_j}{k_j} + \\frac{1}{h_o}}',
+    scratchpadTemplate: 'q_flux = (T_in - T_out) / (1/h_i + L_1/k_1 + L_2/k_2 + 1/h_o)',
+    variables: [
+      { symbol: 'L', meaning: 'Layer thickness', siUnit: 'm', uscsUnit: 'ft' },
+      { symbol: 'k', meaning: 'Thermal conductivity', siUnit: 'W/(m·K)', uscsUnit: 'Btu/(hr·ft·dF)' },
+      { symbol: 'h', meaning: 'Convection coefficient', siUnit: 'W/(m²·K)', uscsUnit: 'Btu/(hr·ft²·dF)' },
+    ],
+    examTip: 'Don’t forget both interior and exterior convection film resistances when specified.',
+  },
+  {
+    id: 'tfs-lmtd',
+    examIds: ['TFS', 'HVACR'],
+    knowledgeAreaId: 'TFS-IV',
+    category: 'Heat Exchangers',
+    title: 'Heat Exchanger LMTD Method',
+    latex: '\\dot{Q} = U A F \\Delta T_{\\text{lm}}, \\quad \\Delta T_{\\text{lm}} = \\frac{\\Delta T_1 - \\Delta T_2}{\\ln(\\Delta T_1 / \\Delta T_2)}',
+    scratchpadTemplate: 'LMTD = (dT_1 - dT_2) / log(dT_1 / dT_2)',
+    variables: [
+      { symbol: 'U', meaning: 'Overall heat transfer coeff.', siUnit: 'W/(m²·K)', uscsUnit: 'Btu/(hr·ft²·dF)' },
+      { symbol: 'A', meaning: 'Heat transfer area', siUnit: 'm²', uscsUnit: 'ft²' },
+      { symbol: 'F', meaning: 'Correction factor (1 for pure counterflow)', siUnit: '—', uscsUnit: '—' },
+    ],
+    examTip: 'Verify counterflow pairing: ΔT₁ = T_h,in − T_c,out and ΔT₂ = T_h,out − T_c,in.',
+  },
+  {
+    id: 'tfs-turbine-power',
+    examIds: ['TFS'],
+    knowledgeAreaId: 'TFS-III',
+    category: 'Thermodynamics',
+    title: 'Adiabatic Turbine Shaft Power',
+    latex: '\\dot{W}_t = \\dot{m} \\, \\eta_t \\, (h_1 - h_{2s})',
+    scratchpadTemplate: 'W_turb = m_dot * eta_t * (h_1 - h_2s) to MW',
+    variables: [
+      { symbol: 'ṁ', meaning: 'Mass flow rate', siUnit: 'kg/s', uscsUnit: 'lbm/hr' },
+      { symbol: 'ηt', meaning: 'Isentropic efficiency', siUnit: '—', uscsUnit: '—' },
+      { symbol: 'h1, h2s', meaning: 'Inlet & isentropic exit enthalpy', siUnit: 'kJ/kg', uscsUnit: 'Btu/lbm' },
+    ],
+    examTip: 'For a turbine, actual work is LESS than isentropic work (multiply by ηt). For pumps/compressors, divide by η.',
+  },
+  {
+    id: 'tfs-rankine-eff',
+    examIds: ['TFS'],
+    knowledgeAreaId: 'TFS-III',
+    category: 'Power Cycles',
+    title: 'Rankine Cycle Thermal Efficiency',
+    latex: '\\eta_{\\text{th}} = \\frac{w_t - w_p}{q_{\\text{in}}} = \\frac{(h_3 - h_4) - (h_2 - h_1)}{h_3 - h_2}',
+    scratchpadTemplate: 'eta_th = ((h_3 - h_4) - (h_2 - h_1)) / (h_3 - h_2)',
+    variables: [
+      { symbol: 'h1–h4', meaning: 'Pump in/out & turbine in/out enthalpies', siUnit: 'kJ/kg', uscsUnit: 'Btu/lbm' },
+      { symbol: 'wp', meaning: 'Pump work ≈ v₁(P₂ − P₁)', siUnit: 'kJ/kg', uscsUnit: 'Btu/lbm' },
+    ],
+    examTip: 'Pump work uses specific volume in m³/kg × ΔP in kPa = kJ/kg (small but often checked).',
+  },
+  {
+    id: 'tfs-mach-stagnation',
+    examIds: ['TFS'],
+    knowledgeAreaId: 'TFS-I',
+    category: 'Compressible Flow',
+    title: 'Mach Number & Stagnation Temperature',
+    latex: 'M = \\frac{V}{\\sqrt{k R T}}, \\quad T_0 = T \\left(1 + \\frac{k-1}{2} M^2\\right)',
+    scratchpadTemplate: 'T_0 = T_abs * (1 + ((k_gas - 1) / 2) * Ma^2) to K',
+    variables: [
+      { symbol: 'k', meaning: 'Specific heat ratio (1.4 for air)', siUnit: '—', uscsUnit: '—' },
+      { symbol: 'R', meaning: 'Specific gas constant', siUnit: 'J/(kg·K)', uscsUnit: 'ft·lbf/(lbm·°R)' },
+      { symbol: 'T', meaning: 'Static ABSOLUTE temperature', siUnit: 'K', uscsUnit: '°R' },
+    ],
+    examTip: 'Always convert static temperature to Kelvin or Rankine before computing speed of sound or T₀.',
+  },
+  {
+    id: 'tfs-cooling-tower',
+    examIds: ['TFS', 'HVACR'],
+    knowledgeAreaId: 'TFS-IV',
+    category: 'Cooling Towers',
+    title: 'Cooling Tower Evaporation & Makeup',
+    latex: 'E \\approx 0.00085 \\cdot Q_{\\text{circ}} \\cdot \\Delta T, \\quad M = E + B + D = E \\frac{\\text{COC}}{\\text{COC}-1}',
+    scratchpadTemplate: 'M_gpm = E_gpm * COC / (COC - 1)',
+    variables: [
+      { symbol: 'E', meaning: 'Evaporation rate (~1% per 10°F range)', siUnit: 'L/s', uscsUnit: 'gpm' },
+      { symbol: 'COC', meaning: 'Cycles of concentration', siUnit: '—', uscsUnit: '—' },
+      { symbol: 'B, D', meaning: 'Blowdown & drift rates', siUnit: 'L/s', uscsUnit: 'gpm' },
+    ],
+    examTip: 'With negligible drift, blowdown B = E / (COC − 1), and total makeup M = E + B.',
+  },
+
+  // ---- HVACR: HVAC & Refrigeration (USCS Only) ----
+  {
+    id: 'hvac-sensible-air',
+    examIds: ['HVACR'],
+    knowledgeAreaId: 'HVACR-I',
+    category: 'Psychrometrics',
+    title: 'Air-Side Sensible Heat Load (USCS)',
+    latex: '\\dot{Q}_s = 1.08 \\cdot \\text{CFM} \\cdot \\Delta T \\quad \\text{(standard sea-level air)}',
+    scratchpadTemplate: 'Q_s = 1.08 * CFM * dT_air',
+    variables: [
+      { symbol: 'CFM', meaning: 'Standard airflow rate', siUnit: '—', uscsUnit: 'cfm' },
+      { symbol: 'ΔT', meaning: 'Dry-bulb temperature change', siUnit: '—', uscsUnit: 'dF' },
+      { symbol: 'Qs', meaning: 'Sensible load', siUnit: '—', uscsUnit: 'Btu/hr' },
+    ],
+    examTip: 'Factor 1.08 = 60 min/hr × 0.075 lbm/ft³ × 0.24 Btu/(lbm·°F). Recalculate at 5,000 ft!',
+  },
+  {
+    id: 'hvac-total-air',
+    examIds: ['HVACR'],
+    knowledgeAreaId: 'HVACR-I',
+    category: 'Psychrometrics',
+    title: 'Air-Side Total Heat Load (USCS)',
+    latex: '\\dot{Q}_t = 4.5 \\cdot \\text{CFM} \\cdot \\Delta h \\quad \\text{(Btu/hr)}',
+    scratchpadTemplate: 'Q_t = 4.5 * CFM * dh_air',
+    variables: [
+      { symbol: 'CFM', meaning: 'Standard airflow rate', siUnit: '—', uscsUnit: 'cfm' },
+      { symbol: 'Δh', meaning: 'Enthalpy difference', siUnit: '—', uscsUnit: 'Btu/lbm da' },
+    ],
+    examTip: 'Factor 4.5 = 60 min/hr × 0.075 lbm/ft³. Adjust proportionally with air density ratio at altitude.',
+  },
+  {
+    id: 'hvac-latent-air',
+    examIds: ['HVACR'],
+    knowledgeAreaId: 'HVACR-I',
+    category: 'Psychrometrics',
+    title: 'Air-Side Latent Load (Grains)',
+    latex: '\\dot{Q}_l = 0.68 \\cdot \\text{CFM} \\cdot \\Delta W_{\\text{gr}} \\quad \\text{or} \\quad 4840 \\cdot \\text{CFM} \\cdot \\Delta W_{\\text{lb/lb}}',
+    scratchpadTemplate: 'Q_l = 0.68 * CFM * dW_gr',
+    variables: [
+      { symbol: 'ΔW_gr', meaning: 'Humidity ratio change (7000 gr = 1 lbm)', siUnit: '—', uscsUnit: 'gr/lb da' },
+    ],
+    examTip: 'Double-check whether the chart reports humidity ratio in grains/lb or lb/lb (×7,000).',
+  },
+  {
+    id: 'hvac-elevation-factor',
+    examIds: ['HVACR'],
+    knowledgeAreaId: 'HVACR-I',
+    category: 'Psychrometrics',
+    title: 'Altitude-Adjusted Air Constants (e.g. 5,000 ft)',
+    latex: 'C_s = 1.08 \\frac{\\rho_{\\text{alt}}}{0.075}, \\quad C_t = 4.5 \\frac{\\rho_{\\text{alt}}}{0.075}',
+    scratchpadTemplate: 'Q_s_alt = 1.08 * (rho_alt / 0.075) * CFM * dT_air',
+    variables: [
+      { symbol: 'ρ_alt', meaning: 'Local air density (~0.0625 lbm/ft³ at 5,000 ft)', siUnit: '—', uscsUnit: 'lbm/ft³' },
+    ],
+    examTip: 'At 5,000 ft (P ≈ 12.23 psia), air is ~17% less dense → Cs ≈ 0.90 and Ct ≈ 3.75.',
+  },
+  {
+    id: 'hvac-mixed-air',
+    examIds: ['HVACR'],
+    knowledgeAreaId: 'HVACR-I',
+    category: 'Psychrometrics',
+    title: 'Adiabatic Air Mixing Temperature',
+    latex: 'T_{\\text{mix}} = f_{\\text{oa}} T_{\\text{oa}} + (1 - f_{\\text{oa}}) T_{\\text{ra}}',
+    scratchpadTemplate: 'T_mix = (CFM_oa * T_oa + CFM_ra * T_ra) / (CFM_oa + CFM_ra)',
+    variables: [
+      { symbol: 'foa', meaning: 'Outdoor air fraction', siUnit: '—', uscsUnit: '—' },
+      { symbol: 'Toa, Tra', meaning: 'Outdoor & return air dry-bulb', siUnit: '—', uscsUnit: '°F' },
+    ],
+    examTip: 'Same mass-weighted equation applies to enthalpy h_mix and humidity ratio W_mix.',
+  },
+  {
+    id: 'hvac-equiv-duct',
+    examIds: ['HVACR'],
+    knowledgeAreaId: 'HVACR-II',
+    category: 'Ductwork',
+    title: 'Rectangular Equivalent Circular Duct Diameter',
+    latex: 'd_e = 1.30 \\frac{(a \\cdot b)^{0.625}}{(a + b)^{0.25}}',
+    scratchpadTemplate: 'd_e = 1.30 * (a_in * b_in)^0.625 / (a_in + b_in)^0.25',
+    variables: [
+      { symbol: 'a, b', meaning: 'Rectangular duct sides', siUnit: '—', uscsUnit: 'in' },
+      { symbol: 'de', meaning: 'Equivalent circular diameter (equal friction)', siUnit: '—', uscsUnit: 'in' },
+    ],
+    examTip: 'Do not confuse equal-friction d_e with hydraulic diameter Dh = 4A/P (used for Reynolds number).',
+  },
+  {
+    id: 'hvac-fan-bhp',
+    examIds: ['HVACR', 'TFS'],
+    knowledgeAreaId: 'HVACR-III',
+    category: 'Fans & Pumps',
+    title: 'Fan Brake Horsepower',
+    latex: '\\text{BHP} = \\frac{\\text{CFM} \\cdot \\Delta P_{\\text{in. w.g.}}}{6356 \\cdot \\eta_{\\text{fan}}}',
+    scratchpadTemplate: 'BHP = (CFM * dP_inwg) / (6356 * eta_fan)',
+    variables: [
+      { symbol: 'CFM', meaning: 'Airflow rate', siUnit: '—', uscsUnit: 'cfm' },
+      { symbol: 'ΔP', meaning: 'Total pressure rise', siUnit: '—', uscsUnit: 'inH2O' },
+      { symbol: 'ηfan', meaning: 'Total fan efficiency', siUnit: '—', uscsUnit: '—' },
+    ],
+    examTip: 'Check whether the problem states static efficiency (with static ΔP) or total efficiency (with total ΔP).',
+  },
+  {
+    id: 'hvac-hydronic-gpm',
+    examIds: ['HVACR', 'TFS'],
+    knowledgeAreaId: 'HVACR-II',
+    category: 'Hydronics',
+    title: 'Chilled / Hot Water Loop Capacity',
+    latex: '\\dot{Q} = 500 \\cdot \\text{GPM} \\cdot \\Delta T \\quad \\text{(water, Btu/hr)}',
+    scratchpadTemplate: 'Q_btuh = 500 * Q_gpm * dT_water',
+    variables: [
+      { symbol: 'GPM', meaning: 'Water flow rate', siUnit: '—', uscsUnit: 'gpm' },
+      { symbol: 'ΔT', meaning: 'Supply/return temperature split', siUnit: '—', uscsUnit: 'dF' },
+    ],
+    examTip: 'Rule of thumb: 2.4 GPM per ton of cooling at 10°F ΔT (12,000 / 5,000 = 2.4). Adjust constant for glycol!',
+  },
+  {
+    id: 'hvac-cop-tons',
+    examIds: ['HVACR', 'TFS'],
+    knowledgeAreaId: 'HVACR-II',
+    category: 'Refrigeration',
+    title: 'Refrigeration Capacity & COP',
+    latex: '\\text{Tons} = \\frac{\\dot{m}_r (h_1 - h_4)}{12{,}000}, \\quad \\text{COP} = \\frac{h_1 - h_4}{h_2 - h_1}',
+    scratchpadTemplate: 'COP = (h_1 - h_4) / (h_2 - h_1)',
+    variables: [
+      { symbol: 'h1 − h4', meaning: 'Evaporator refrigeration effect', siUnit: 'kJ/kg', uscsUnit: 'Btu/lbm' },
+      { symbol: 'h2 − h1', meaning: 'Compressor work input', siUnit: 'kJ/kg', uscsUnit: 'Btu/lbm' },
+    ],
+    examTip: 'EER = 3.412 × COP; kW/ton = 12 / EER = 3.517 / COP.',
+  },
+  {
+    id: 'hvac-boiler-input',
+    examIds: ['HVACR', 'TFS'],
+    knowledgeAreaId: 'HVACR-III',
+    category: 'Boilers',
+    title: 'Boiler Fuel Firing Rate',
+    latex: '\\dot{V}_{\\text{fuel}} = \\frac{\\dot{Q}_{\\text{out}}}{\\eta_b \\cdot \\text{HHV}}',
+    scratchpadTemplate: 'CFH = Q_out / (eta_b * HHV)',
+    variables: [
+      { symbol: 'Qout', meaning: 'Boiler output capacity', siUnit: 'kW', uscsUnit: 'Btu/hr' },
+      { symbol: 'ηb', meaning: 'Thermal / combustion efficiency', siUnit: '—', uscsUnit: '—' },
+      { symbol: 'HHV', meaning: 'Higher heating value (~1,020 Btu/ft³ nat. gas)', siUnit: 'MJ/m³', uscsUnit: 'Btu/ft³' },
+    ],
+    examTip: 'Check whether heating value is given in Btu/ft³ (CFH) or Btu/gal (GPH).',
+  },
+  {
+    id: 'hvac-erv-eff',
+    examIds: ['HVACR'],
+    knowledgeAreaId: 'HVACR-III',
+    category: 'Energy Recovery',
+    title: 'Enthalpy Wheel Effectiveness',
+    latex: '\\varepsilon = \\frac{h_{\\text{oa}} - h_{\\text{sup,lvg}}}{h_{\\text{oa}} - h_{\\text{exh}}} \\quad \\text{(equal airflow)}',
+    scratchpadTemplate: 'h_lvg = h_oa - eps * (h_oa - h_exh)',
+    variables: [
+      { symbol: 'ε', meaning: 'Total enthalpy recovery effectiveness', siUnit: '—', uscsUnit: '—' },
+      { symbol: 'hoa, hexh', meaning: 'Outdoor and exhaust entering enthalpy', siUnit: '—', uscsUnit: 'Btu/lbm da' },
+    ],
+    examTip: 'If supply and exhaust CFM differ, apply effectiveness to the minimum-flow stream.',
+  },
+];
+
+export interface EngineeringConstant {
+  symbol: string;
+  name: string;
+  siValue: string;
+  uscsValue: string;
+  scratchpadName?: string;
+}
+
+export const ENGINEERING_CONSTANTS: EngineeringConstant[] = [
+  { symbol: 'g', name: 'Standard gravity', siValue: '9.80665 m/s²', uscsValue: '32.174 ft/s²', scratchpadName: 'g_si / g_us' },
+  { symbol: 'g_c', name: 'Newton conversion factor', siValue: '1 kg·m/(N·s²)', uscsValue: '32.174 lbm·ft/(lbf·s²)', scratchpadName: 'g_c' },
+  { symbol: 'R_u', name: 'Universal gas constant', siValue: '8.3145 J/(mol·K)', uscsValue: '1,545 ft·lbf/(lbmol·°R)', scratchpadName: 'R_u' },
+  { symbol: 'R_air', name: 'Air gas constant', siValue: '0.287 kJ/(kg·K)', uscsValue: '53.35 ft·lbf/(lbm·°R)', scratchpadName: 'R_air_si / R_air_us' },
+  { symbol: 'ρ_water', name: 'Liquid water density', siValue: '1,000 kg/m³', uscsValue: '62.4 lbm/ft³', scratchpadName: 'rho_w_si / rho_w_us' },
+  { symbol: 'ρ_air', name: 'Standard air density (sea level)', siValue: '1.20 kg/m³', uscsValue: '0.075 lbm/ft³' },
+  { symbol: '1 ton', name: 'Ton of refrigeration', siValue: '3.517 kW', uscsValue: '12,000 Btu/hr', scratchpadName: 'ton_ref' },
+  { symbol: 'E_steel', name: 'Structural steel modulus', siValue: '200 GPa', uscsValue: '29,000 ksi (29×10⁶ psi)' },
+  { symbol: 'G_steel', name: 'Structural steel shear modulus', siValue: '77–80 GPa', uscsValue: '11.2–11.5×10⁶ psi' },
+  { symbol: 'E_al', name: 'Aluminum (6061-T6) modulus', siValue: '69 GPa', uscsValue: '10,000 ksi' },
+  { symbol: 'P_atm', name: 'Standard atmospheric pressure', siValue: '101.325 kPa', uscsValue: '14.696 psia (29.92 inHg)' },
+  { symbol: 'γ_air', name: 'Specific heat ratio (air)', siValue: '1.40', uscsValue: '1.40' },
+];
+
+export interface ConverterGroup {
+  id: string;
+  label: string;
+  units: Array<{ value: string; label: string }>;
+  defaultFrom: string;
+  defaultTo: string;
+  defaultValue: string;
+}
+
+export const UNIT_CONVERTER_GROUPS: ConverterGroup[] = [
+  {
+    id: 'pressure',
+    label: 'Pressure / Stress',
+    units: [
+      { value: 'psi', label: 'psi (lbf/in²)' },
+      { value: 'ksi', label: 'ksi' },
+      { value: 'psf', label: 'psf (lbf/ft²)' },
+      { value: 'inH2O', label: 'in. w.g. (inH2O)' },
+      { value: 'ftH2O', label: 'ft H₂O' },
+      { value: 'inHg', label: 'inHg' },
+      { value: 'kPa', label: 'kPa' },
+      { value: 'MPa', label: 'MPa' },
+      { value: 'GPa', label: 'GPa' },
+      { value: 'bar', label: 'bar' },
+      { value: 'atm', label: 'atm' },
+    ],
+    defaultFrom: 'psi',
+    defaultTo: 'kPa',
+    defaultValue: '100',
+  },
+  {
+    id: 'power',
+    label: 'Power / Heat Rate',
+    units: [
+      { value: 'Btu_hr', label: 'Btu/hr' },
+      { value: 'MBH', label: 'MBH (1000 Btu/hr)' },
+      { value: 'ton_ref', label: 'ton ref.' },
+      { value: 'hp', label: 'hp' },
+      { value: 'W', label: 'W' },
+      { value: 'kW', label: 'kW' },
+      { value: 'MW', label: 'MW' },
+    ],
+    defaultFrom: 'ton_ref',
+    defaultTo: 'kW',
+    defaultValue: '10',
+  },
+  {
+    id: 'flow',
+    label: 'Volumetric Flow',
+    units: [
+      { value: 'cfm', label: 'CFM (ft³/min)' },
+      { value: 'gpm', label: 'GPM' },
+      { value: 'cfs', label: 'CFS (ft³/s)' },
+      { value: 'm^3/s', label: 'm³/s' },
+      { value: 'L/s', label: 'L/s' },
+    ],
+    defaultFrom: 'gpm',
+    defaultTo: 'L/s',
+    defaultValue: '250',
+  },
+  {
+    id: 'length',
+    label: 'Length / Head',
+    units: [
+      { value: 'in', label: 'in' },
+      { value: 'ft', label: 'ft' },
+      { value: 'mm', label: 'mm' },
+      { value: 'm', label: 'm' },
+    ],
+    defaultFrom: 'ft',
+    defaultTo: 'm',
+    defaultValue: '42',
+  },
+  {
+    id: 'torque',
+    label: 'Torque / Moment',
+    units: [
+      { value: 'lbf*in', label: 'lbf·in' },
+      { value: 'lbf*ft', label: 'lbf·ft' },
+      { value: 'N*m', label: 'N·m' },
+      { value: 'kN*m', label: 'kN·m' },
+    ],
+    defaultFrom: 'lbf*ft',
+    defaultTo: 'N*m',
+    defaultValue: '120',
+  },
+  {
+    id: 'temperature',
+    label: 'Temperature (Abs / Affine)',
+    units: [
+      { value: 'degF', label: '°F' },
+      { value: 'degC', label: '°C' },
+      { value: 'degR', label: '°R' },
+      { value: 'K', label: 'K' },
+    ],
+    defaultFrom: 'degF',
+    defaultTo: 'degC',
+    defaultValue: '75',
+  },
+  {
+    id: 'deltaT',
+    label: 'Temperature Difference (ΔT)',
+    units: [
+      { value: 'dF', label: 'Δ°F' },
+      { value: 'dC', label: 'Δ°C / ΔK' },
+    ],
+    defaultFrom: 'dF',
+    defaultTo: 'dC',
+    defaultValue: '18',
+  },
+];
