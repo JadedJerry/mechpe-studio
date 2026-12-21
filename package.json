@@ -1,0 +1,37 @@
+{
+  "name": "mechpe-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MechPE Bench — Mobile-first & desktop PWA for NCEES PE Mechanical exam study and unit-aware engineering calculations",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run"
+  },
+  "dependencies": {
+    "idb": "^8.0.2",
+    "katex": "^0.16.21",
+    "lucide-react": "^0.511.0",
+    "mathjs": "^14.2.1",
+    "pdfjs-dist": "^4.10.38",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@types/katex": "^0.16.7",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "vite-plugin-pwa": "^0.21.1",
+    "vitest": "^3.0.7"
+  }
+}

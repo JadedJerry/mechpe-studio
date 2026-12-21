@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build & PWA artifacts
+dist/
+dev-dist/
+.vite/
+coverage/
+
+# Environment & local cloud config (kept out of version control)
+.env
+.env.*
+firebase-applet-config.json
+
+# Copyrighted study guides & local PDF imports (never commit)
+*.pdf
+local-imports/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+*.swo
+.vscode/
+.idea/

@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+commit_msg_file="$1"
+commit_msg=$(head -n1 "$commit_msg_file")
+
+# Allow merge commits and revert commits
+case "$commit_msg" in
+  Merge\ *|Revert\ *) exit 0 ;;
+esac
+
+if ! printf '%s\n' "$commit_msg" | grep -Eq '^(feat|fix|docs|test|refactor|style|chore|build|ci)(\([a-z0-9-]+\))?!?: .+'; then
+  echo "Invalid commit message: '$commit_msg'"
+  echo "Expected Conventional Commits format: type(scope): summary"
+  echo "Example: feat(engine): add custom mechanical USCS units"
+  exit 1
+fi
